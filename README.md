@@ -23,8 +23,8 @@ copy-pasting tracking numbers into courier websites.
   handled for you.
 - **Pluggable providers** — live data through BinderByte or APIPedia; adding
   another provider is a single small module.
-- **Runs anywhere Node.js runs** — lightweight stdio transport, TypeScript,
-  official MCP SDK.
+- **Public endpoint, zero install** — connect any remote MCP client straight
+  to the hosted endpoint below, or run it locally over stdio with Node.js 18+.
 
 ## Tools
 
@@ -34,7 +34,30 @@ copy-pasting tracking numbers into courier websites.
 | `list_couriers` | List every supported courier with its code, aliases, and provider coverage. |
 | `detect_courier` | Suggest the likely courier for an unknown tracking number, with a confidence level. |
 
-## Quick start
+## Public endpoint
+
+No installation needed. Point any remote MCP client (Streamable HTTP) at:
+
+```text
+https://mcp-cek-resi.adityaarta085.workers.dev/mcp
+```
+
+```json
+{
+  "mcpServers": {
+    "cek-resi": {
+      "url": "https://mcp-cek-resi.adityaarta085.workers.dev/mcp",
+      "headers": { "x-binderbyte-api-key": "your-api-key" }
+    }
+  }
+}
+```
+
+Live tracking runs on your own free provider key, sent per request in the
+`x-binderbyte-api-key` header (or `x-apipedia-token` for APIPedia) and never
+stored by the endpoint. Health check: `GET /health` on the same host.
+
+## Quick start (local)
 
 Requires Node.js 18 or newer.
 
@@ -87,6 +110,8 @@ client before adding a key. Set `CEK_RESI_DEMO=1` to force demo mode.
 npm run typecheck   # TypeScript check
 npm run build       # compile to dist/
 npm run test:mcp    # end-to-end MCP protocol test over stdio (demo data)
+npm run build:worker # bundle the Cloudflare Worker endpoint
+npm run test:http   # test the public endpoint (demo data)
 npm start           # run the server
 ```
 
@@ -130,7 +155,9 @@ ekspedisi Indonesia langsung di dalam percakapan.
   JNE, resi SiCepat yang dikunci nomor HP, dan tanggal transaksi Laris Cargo
   ditangani otomatis.
 - **Provider fleksibel** — data live lewat BinderByte atau APIPedia.
-- **Ringan** — transport stdio, TypeScript, SDK MCP resmi, Node.js 18+.
+- **Endpoint publik tanpa instalasi** — sambungkan MCP client remote langsung
+  ke `https://mcp-cek-resi.adityaarta085.workers.dev/mcp`, atau jalankan
+  lokal lewat stdio dengan Node.js 18+.
 
 ## Cara pakai
 
@@ -141,9 +168,14 @@ npm install
 npm run build
 ```
 
-Daftarkan ke MCP client (contoh konfigurasi ada di bagian bahasa Inggris di
-atas), isi `BINDERBYTE_API_KEY` atau `APIPEDIA_TOKEN` milik Anda sendiri di
-blok `env`, lalu minta AI client melacak resi Anda. Tanpa key, server berjalan
+Cara tercepat: daftarkan endpoint publik
+`https://mcp-cek-resi.adityaarta085.workers.dev/mcp` ke MCP client remote
+Anda dan kirim API key provider Anda sendiri lewat header
+`x-binderbyte-api-key` (atau `x-apipedia-token`) — key tidak pernah disimpan
+endpoint. Untuk menjalankan lokal, daftarkan server stdio seperti contoh di
+bagian bahasa Inggris di atas dan isi `BINDERBYTE_API_KEY` atau
+`APIPEDIA_TOKEN` milik Anda sendiri di blok `env`. Lalu minta AI client
+melacak resi Anda. Tanpa key, server berjalan
 dalam mode demo berisi data contoh untuk mencoba tool dan konfigurasi client.
 
 API key cukup diisi di konfigurasi client di perangkat Anda sendiri — jangan

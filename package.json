@@ -1,1 +1,36 @@
-{"bin":{"mcp-cek-resi":"dist/index.js"},"dependencies":{"@modelcontextprotocol/sdk":"1.32.3","zod":"^4.6.7"},"description":"MCP server cek resi ekspedisi Indonesia (stdio). Mode demo tanpa API key; data live lewat BinderByte atau APIPedia dengan key milik sendiri.","devDependencies":{"@types/node":"^26.6.12","typescript":"^7.1.2"},"engines":{"node":">=18"},"files":["dist","README.md",".env.example"],"license":"MIT","name":"mcp-cek-resi","scripts":{"build":"tsc -p tsconfig.json","dev":"tsc -p tsconfig.json && node dist/index.js","start":"node dist/index.js","test:mcp":"node scripts/uji-mcp.mjs","typecheck":"tsc -p tsconfig.json --noEmit"},"type":"module","version":"0.1.0"}
+{
+  "bin": {
+    "mcp-cek-resi": "dist/index.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "zod": "^4.6.7"
+  },
+  "description": "MCP server cek resi ekspedisi Indonesia \u2014 stdio lokal dan endpoint publik Streamable HTTP (BYO API key). 29 kurir.",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.27.7",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    ".env.example"
+  ],
+  "license": "MIT",
+  "name": "mcp-cek-resi",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json && node dist/index.js",
+    "start": "node dist/index.js",
+    "test:mcp": "node scripts/uji-mcp.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build:worker": "esbuild src/worker.ts --bundle --minify --format=esm --platform=browser --target=es2022 --outfile=dist/worker.js",
+    "test:http": "node scripts/uji-http.mjs"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}

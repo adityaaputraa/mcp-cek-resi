@@ -17,11 +17,11 @@ export function buatProviderBinderByte(apiKey: string): ProviderLacak {
 
       let respons: Response;
       try {
-        respons = await fetch(url, { signal: AbortSignal.timeout(20000) });
+        respons = await fetch(url, { signal: AbortSignal.timeout(10000) });
       } catch (e) {
-        throw new Error(`Gagal menghubungi BinderByte: ${e instanceof Error ? e.message : String(e)}`);
+        throw new Error(`Gagal menghubungi BinderByte: ${(e instanceof Error ? e.message : String(e)).split(apiKey).join('[redacted]').slice(0, 200)}`);
       }
-      const teks = await respons.text();
+      const teks = (await respons.text()).slice(0, 524288);
       let json: any;
       try {
         json = JSON.parse(teks);
@@ -30,14 +30,14 @@ export function buatProviderBinderByte(apiKey: string): ProviderLacak {
       }
       // BinderByte memakai status integer: 200 = sukses.
       if (json?.status !== 200 || !json?.data) {
-        const pesan = json?.message ?? `HTTP ${respons.status}`;
+        const pesan = String(json?.message ?? `HTTP ${respons.status}`).split(apiKey).join('[redacted]').slice(0, 300);
         throw new Error(`BinderByte: ${pesan}`);
       }
       const d = json.data;
       const ringkasan = d.summary ?? {};
       const detail = d.detail ?? {};
       const riwayat: RiwayatPaket[] = Array.isArray(d.history)
-        ? d.history.map((h: any) => ({
+        ? d.history.slice(0, 100).map((h: any) => ({
             tanggal: String(h?.date ?? ""),
             keterangan: String(h?.desc ?? ""),
             lokasi: h?.location ? String(h.location) : undefined,

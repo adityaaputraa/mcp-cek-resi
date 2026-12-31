@@ -19,12 +19,12 @@ export function buatProviderApipedia(token: string): ProviderLacak {
       try {
         respons = await fetch(url, {
           headers: { Authorization: `Bearer ${token}` },
-          signal: AbortSignal.timeout(20000),
+          signal: AbortSignal.timeout(10000),
         });
       } catch (e) {
-        throw new Error(`Gagal menghubungi APIPedia: ${e instanceof Error ? e.message : String(e)}`);
+        throw new Error(`Gagal menghubungi APIPedia: ${(e instanceof Error ? e.message : String(e)).split(token).join('[redacted]').slice(0, 200)}`);
       }
-      const teks = await respons.text();
+      const teks = (await respons.text()).slice(0, 524288);
       let json: any;
       try {
         json = JSON.parse(teks);
@@ -32,7 +32,7 @@ export function buatProviderApipedia(token: string): ProviderLacak {
         throw new Error(`APIPedia membalas bukan JSON (HTTP ${respons.status}).`);
       }
       if (json?.is_success !== true || !json?.data) {
-        const pesan = json?.message ?? `HTTP ${respons.status}`;
+        const pesan = String(json?.message ?? `HTTP ${respons.status}`).split(token).join('[redacted]').slice(0, 300);
         throw new Error(`APIPedia: ${pesan}`);
       }
       const d = json.data;
@@ -40,7 +40,7 @@ export function buatProviderApipedia(token: string): ProviderLacak {
       // sertakan data mentah di catatan bila field utama kosong.
       const riwayatMentah = d.history ?? d.riwayat ?? d.histories ?? [];
       const riwayat: RiwayatPaket[] = Array.isArray(riwayatMentah)
-        ? riwayatMentah.map((h: any) => ({
+        ? riwayatMentah.slice(0, 100).map((h: any) => ({
             tanggal: String(h?.date ?? h?.tanggal ?? h?.datetime ?? ""),
             keterangan: String(h?.desc ?? h?.keterangan ?? h?.description ?? h?.status ?? ""),
             lokasi: h?.location ?? h?.lokasi ? String(h.location ?? h.lokasi) : undefined,

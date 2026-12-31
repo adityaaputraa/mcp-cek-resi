@@ -16,7 +16,7 @@ export const providerDemo: ProviderLacak = {
       status: "DEMO — dalam perjalanan (data contoh)",
       keterangan:
         "DEMO: ini data contoh tetap untuk menguji MCP server, BUKAN status paket asli. " +
-        "Untuk data live, isi BINDERBYTE_API_KEY atau APIPEDIA_TOKEN milik Anda sendiri (lihat README).",
+        "Untuk data live, gunakan API key BinderByte/APIPedia milik Anda sendiri (lihat README).",
       layanan: "DEMO REG",
       pengirim: "DEMO Pengirim Contoh",
       penerima: "DEMO Penerima Contoh",
