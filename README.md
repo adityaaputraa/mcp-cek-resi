@@ -1,42 +1,38 @@
+<div align="center">
+
 # mcp-cek-resi
 
-Track packages from dozens of Indonesian couriers through MCP.
+**Track Indonesian shipments from inside your AI conversation.**
 
-`mcp-cek-resi` is a Model Context Protocol (MCP) server that lets AI clients
-such as Claude Desktop, Cursor, and other MCP-compatible tools check Indonesian
-shipment tracking numbers (resi / AWB) directly inside the conversation — no
-copy-pasting tracking numbers into courier websites.
+An MCP server for 29 Indonesian couriers — ask your AI agent where a package
+is, and get the full journey back. No courier websites, no copy-pasting
+tracking numbers.
 
-## Features
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MCP](https://img.shields.io/badge/MCP-Streamable%20HTTP%20%2B%20stdio-6f42c1.svg)](#quick-start)
+[![Couriers](https://img.shields.io/badge/couriers-29-orange.svg)](#supported-couriers)
+[![Endpoint](https://img.shields.io/badge/endpoint-live-brightgreen.svg)](https://mcp-cek-resi.adityaarta085.workers.dev/health)
+[![Node.js](https://img.shields.io/badge/node-%3E%3D18-339933.svg)](#run-locally)
 
-- **29 couriers built in** — JNE, J&T Express, J&T Cargo, SiCepat, SPX (Shopee
-  Express), AnterAja, POS Indonesia, TIKI, Ninja Xpress, Lion Parcel, ID
-  Express, Wahana, SAP Express, Paxel, and more, including cargo services
-  such as Indah Cargo, Dakota Cargo, and Laris Cargo.
-- **Three focused tools** — track a package, list supported couriers with
-  their aliases, and identify the likely courier from a tracking-number
-  pattern.
-- **Full tracking history** — current status, service, sender and receiver,
-  origin and destination, and the complete checkpoint history.
-- **Courier-specific handling** — JNE's last-five-phone-digits requirement,
-  SiCepat phone-locked shipments, and Laris Cargo transaction dates are
-  handled for you.
-- **Pluggable providers** — live data through BinderByte or APIPedia; adding
-  another provider is a single small module.
-- **Public endpoint, zero install** — connect any remote MCP client straight
-  to the hosted endpoint below, or run it locally over stdio with Node.js 18+.
+**English** · [Bahasa Indonesia](README.id.md)
 
-## Tools
+</div>
 
-| Tool | Description |
+---
+
+## Why mcp-cek-resi
+
+| | |
 | --- | --- |
-| `track_package` | Track a shipment by courier code and AWB. Optional `phone_last5` (required for JNE) and `transaction_date` (Laris Cargo). |
-| `list_couriers` | List every supported courier with its code, aliases, and provider coverage. |
-| `detect_courier` | Suggest the likely courier for an unknown tracking number, with a confidence level. |
+| **29 couriers** | JNE, J&T, SiCepat, SPX, AnterAja, POS, TIKI, Ninja, Lion Parcel, ID Express, cargo services, and more |
+| **Zero install** | A public endpoint is live — connect any remote MCP client in one config block |
+| **Full history** | Current status, service, sender and receiver, origin and destination, every checkpoint |
+| **Courier-aware** | JNE phone verification, SiCepat phone-locked shipments, and Laris Cargo dates handled for you |
+| **Your key, your quota** | Live tracking runs on your own free provider key, sent per request and never stored |
 
-## Public endpoint
+## Quick start
 
-No installation needed. Point any remote MCP client (Streamable HTTP) at:
+Point any remote MCP client (Streamable HTTP) at the public endpoint:
 
 ```text
 https://mcp-cek-resi.adityaarta085.workers.dev/mcp
@@ -47,19 +43,60 @@ https://mcp-cek-resi.adityaarta085.workers.dev/mcp
   "mcpServers": {
     "cek-resi": {
       "url": "https://mcp-cek-resi.adityaarta085.workers.dev/mcp",
-      "headers": { "x-binderbyte-api-key": "your-api-key" }
+      "headers": { "x-apipedia-token": "apk_your-token" }
     }
   }
 }
 ```
 
-Live tracking runs on your own free provider key, sent per request in the
-`x-binderbyte-api-key` header (or `x-apipedia-token` for APIPedia) and never
-stored by the endpoint. Health check: `GET /health` on the same host.
+Then just ask:
 
-## Quick start (local)
+> Track my J&T shipment JP1234567890 — where is it now?
 
-Requires Node.js 18 or newer.
+> This tracking number just arrived, which courier is it?
+
+> Track JNE 8825112045716759, last five phone digits 12345.
+
+### Get a free API key
+
+Live tracking uses your own provider key. The fastest free option is
+**APIPedia**: register at [console.apipedia.id](https://console.apipedia.id),
+create a token in the **Token API** menu, and send it in the
+`x-apipedia-token` header. The free plan includes 500 requests per day.
+
+[BinderByte](https://binderbyte.com/docs/resi) works too — send its key in
+the `x-binderbyte-api-key` header instead. Keys travel per request and are
+never stored by the endpoint.
+
+## Tools
+
+| Tool | What it does | Key parameters |
+| --- | --- | --- |
+| `track_package` | Track a shipment and return its status and full checkpoint history | `courier`, `awb`, optional `phone_last5` (required for JNE), `transaction_date` (Laris Cargo) |
+| `list_couriers` | List every supported courier with codes, aliases, and provider coverage | — |
+| `detect_courier` | Identify the likely courier from a tracking-number pattern, with confidence | `awb` |
+
+## Supported couriers
+
+| | | |
+| --- | --- | --- |
+| JNE | J&T Express | J&T Cargo |
+| SiCepat Ekspres | SPX (Shopee Express) | AnterAja |
+| POS Indonesia | TIKI | Ninja Xpress |
+| Lion Parcel | ID Express | Wahana Express |
+| SAP Express | Paxel | RPX |
+| JET Express | REX Express | PCP Express |
+| First Logistics | KGX Express | JX Express |
+| LEX | Indah Cargo | Dakota Cargo |
+| Ant Cargo | Next Logistics | GTL |
+| Kurir Tokopedia | Laris Cargo | |
+
+Aliases are accepted too — `j&t`, `shopee`, and `idexpress` all resolve to
+the right courier. Call `list_couriers` for the machine-readable catalogue.
+
+## Run locally
+
+Prefer stdio? Run the same server on your own machine with Node.js 18+:
 
 ```bash
 git clone https://github.com/adityaaputraa/mcp-cek-resi.git
@@ -67,9 +104,6 @@ cd mcp-cek-resi
 npm install
 npm run build
 ```
-
-Add the server to your MCP client. For Claude Desktop
-(`claude_desktop_config.json`) and other stdio clients:
 
 ```json
 {
@@ -77,110 +111,32 @@ Add the server to your MCP client. For Claude Desktop
     "cek-resi": {
       "command": "node",
       "args": ["/absolute/path/to/mcp-cek-resi/dist/index.js"],
-      "env": {
-        "BINDERBYTE_API_KEY": "your-api-key"
-      }
+      "env": { "APIPEDIA_TOKEN": "apk_your-token" }
     }
   }
 }
 ```
 
-Then ask your AI client:
-
-> Track JNE shipment 8825112045716759, phone last five digits 12345.
-
-## Configuration
-
-Live tracking uses your own provider API key, set in the `env` block above
-(or in a local `.env` file — see `.env.example`). Pick one provider:
-
-| Variable | Provider | Get a key |
-| --- | --- | --- |
-| `BINDERBYTE_API_KEY` | [BinderByte](https://binderbyte.com/docs/resi) — 28 couriers | Register at binderbyte.com and copy the API key from the dashboard. |
-| `APIPEDIA_TOKEN` | [APIPedia](https://www.apipedia.id/docs/lacak-resi) — 60+ couriers | Register at console.apipedia.id and create a token in the Token menu. |
-
-Keep your key in the client configuration on your own machine; never share it
-in chat or commit it to a repository. Without a key the server starts in demo
-mode with sample data, which is handy for trying the tools and wiring up your
-client before adding a key. Set `CEK_RESI_DEMO=1` to force demo mode.
+Local configuration accepts `APIPEDIA_TOKEN` or `BINDERBYTE_API_KEY` in the
+`env` block (see `.env.example`). Keep your key in your own client
+configuration — never commit it to a repository.
 
 ## Development
 
 ```bash
-npm run typecheck   # TypeScript check
-npm run build       # compile to dist/
-npm run test:mcp    # end-to-end MCP protocol test over stdio (demo data)
-npm run build:worker # bundle the Cloudflare Worker endpoint
-npm run test:http   # test the public endpoint (demo data)
-npm start           # run the server
+npm run typecheck    # TypeScript check
+npm run build        # compile the stdio server
+npm run test:mcp     # end-to-end MCP protocol test
+npm run build:worker # bundle the public endpoint
+npm run test:http    # test the public endpoint
 ```
 
-## Supported couriers
+Health check: `GET https://mcp-cek-resi.adityaarta085.workers.dev/health`
 
-JNE · POS Indonesia · SiCepat · J&T Express · AnterAja · Wahana · RPX ·
-Lion Parcel · Ninja Xpress · TIKI · PCP Express · JET Express · REX Express ·
-First Logistics · ID Express · SPX (Shopee Express) · KGX Express ·
-SAP Express · JX Express · J&T Cargo · LEX · Indah Cargo · Dakota Cargo ·
-Ant Cargo · Next Logistics · GTL · Kurir Tokopedia · Laris Cargo · Paxel
+## For AI agents
 
-Courier codes follow the BinderByte catalogue, with aliases for the names and
-codes APIPedia accepts (for example `j&t` for J&T Express). Call
-`list_couriers` for the machine-readable list.
+Agent installation guide: [AGENTS.md](AGENTS.md).
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
-
----
-
-# mcp-cek-resi (Bahasa Indonesia)
-
-Lacak paket dari puluhan ekspedisi Indonesia langsung lewat MCP.
-
-`mcp-cek-resi` adalah MCP server yang membuat AI client seperti Claude
-Desktop, Cursor, dan alat kompatibel MCP lainnya bisa mengecek nomor resi
-ekspedisi Indonesia langsung di dalam percakapan.
-
-## Fitur
-
-- **29 kurir bawaan** — JNE, J&T Express, J&T Cargo, SiCepat, SPX (Shopee
-  Express), AnterAja, POS Indonesia, TIKI, Ninja Xpress, Lion Parcel,
-  ID Express, Wahana, SAP Express, Paxel, dan lainnya, termasuk layanan
-  kargo seperti Indah Cargo, Dakota Cargo, dan Laris Cargo.
-- **Tiga tool fokus** — lacak paket, daftar kurir beserta aliasnya, dan tebak
-  kurir dari pola nomor resi.
-- **Riwayat perjalanan lengkap** — status terakhir, layanan, pengirim dan
-  penerima, asal dan tujuan, serta seluruh riwayat checkpoint.
-- **Penanganan khusus per kurir** — syarat 5 digit terakhir nomor HP untuk
-  JNE, resi SiCepat yang dikunci nomor HP, dan tanggal transaksi Laris Cargo
-  ditangani otomatis.
-- **Provider fleksibel** — data live lewat BinderByte atau APIPedia.
-- **Endpoint publik tanpa instalasi** — sambungkan MCP client remote langsung
-  ke `https://mcp-cek-resi.adityaarta085.workers.dev/mcp`, atau jalankan
-  lokal lewat stdio dengan Node.js 18+.
-
-## Cara pakai
-
-```bash
-git clone https://github.com/adityaaputraa/mcp-cek-resi.git
-cd mcp-cek-resi
-npm install
-npm run build
-```
-
-Cara tercepat: daftarkan endpoint publik
-`https://mcp-cek-resi.adityaarta085.workers.dev/mcp` ke MCP client remote
-Anda dan kirim API key provider Anda sendiri lewat header
-`x-binderbyte-api-key` (atau `x-apipedia-token`) — key tidak pernah disimpan
-endpoint. Untuk menjalankan lokal, daftarkan server stdio seperti contoh di
-bagian bahasa Inggris di atas dan isi `BINDERBYTE_API_KEY` atau
-`APIPEDIA_TOKEN` milik Anda sendiri di blok `env`. Lalu minta AI client
-melacak resi Anda. Tanpa key, server berjalan
-dalam mode demo berisi data contoh untuk mencoba tool dan konfigurasi client.
-
-API key cukup diisi di konfigurasi client di perangkat Anda sendiri — jangan
-pernah mengirimkannya lewat chat atau menyimpannya di repositori.
-
-## Lisensi
-
-MIT — lihat [LICENSE](LICENSE).
+[MIT](LICENSE) — free to use, modify, and share.
